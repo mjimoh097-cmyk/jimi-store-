@@ -1,0 +1,299 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Clothing product displayed in the JIMI fashion catalog.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product identifier slug."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display name of the garment."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "T-Shirts & Oversized Shirts",
+            "Hoodies & Sweatshirts",
+            "Trousers & Jeans",
+            "Shorts",
+            "Jackets & Outerwear",
+            "Matching Outfits & Sets"
+          ],
+          "description": "Primary garment category."
+        },
+        "collection": {
+          "type": "string",
+          "enum": [
+            "Streetwear",
+            "Casual Wear",
+            "Smart Casual",
+            "Monochrome Essentials",
+            "Signature Logo Line"
+          ],
+          "description": "Curated fashion style collection."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "Detailed garment description."
+        },
+        "material": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Fabric composition and weight."
+        },
+        "fitNotes": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Silhouette and fit notes."
+        },
+        "careInstructions": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Garment care instructions."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Available colour options (max 15)."
+        },
+        "defaultColorKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Default selected colour key."
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Available sizes from XS to XXL."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether featured on homepage."
+        },
+        "newArrival": {
+          "type": "boolean",
+          "description": "Whether displayed in New Arrivals."
+        },
+        "popularStyle": {
+          "type": "boolean",
+          "description": "Whether displayed in Popular Styles."
+        },
+        "mediaMode": {
+          "type": "string",
+          "enum": ["branded-tee", "plain-tee", "studio-pair", "standard"],
+          "description": "Rendering strategy for product photography."
+        },
+        "frontImage": {
+          "type": "string",
+          "maxLength": 600000,
+          "description": "Front image URL or compressed data URI."
+        },
+        "backImage": {
+          "type": "string",
+          "maxLength": 600000,
+          "description": "Optional back image URL or compressed data URI."
+        },
+        "turnVideoUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional rotation video path."
+        },
+        "keepOriginalColor": {
+          "type": "boolean",
+          "description": "Preserve original red dye on reference tee."
+        },
+        "plainCol": {
+          "type": "number",
+          "description": "Sheet column index for plain tee."
+        },
+        "plainRow": {
+          "type": "number",
+          "description": "Sheet row index for plain tee."
+        },
+        "plainHighResSrc": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "High-res plain tee image override."
+        },
+        "plainDyeHex": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Target hex colour for dyed plain tee."
+        },
+        "fabricHex": {
+          "type": "string",
+          "maxLength": 16,
+          "description": "Target hex colour for branded tee."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "category",
+        "collection",
+        "description",
+        "material",
+        "fitNotes",
+        "careInstructions",
+        "colors",
+        "defaultColorKey",
+        "sizes",
+        "featured",
+        "newArrival",
+        "popularStyle",
+        "mediaMode",
+        "frontImage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Visitor style enquiry submitted from product detail or shortlist drawer.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Visitor full name."
+        },
+        "customerEmail": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Visitor contact email."
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional WhatsApp or phone number."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1500,
+          "description": "Visitor enquiry message."
+        },
+        "itemsSummary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000,
+          "description": "Summary of selected piece(s), colour, and size."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        }
+      },
+      "required": [
+        "customerName",
+        "customerEmail",
+        "message",
+        "itemsSummary",
+        "createdAt"
+      ]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email subscriber for Jimoh Inspires lookbook and release updates.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Subscriber email address."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server subscription timestamp."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "UserWardrobe": {
+      "title": "UserWardrobe",
+      "description": "Authenticated visitor saved wishlist and style shortlist.",
+      "type": "object",
+      "properties": {
+        "wishlistIds": {
+          "type": "array",
+          "description": "Saved wishlist product IDs (max 50)."
+        },
+        "shortlist": {
+          "type": "array",
+          "description": "Saved shortlist items (max 50)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["wishlistIds", "shortlist", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized studio administrator record.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable clothing catalog managed exclusively by verified studio admins."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Private customer enquiries writable by visitors and readable only by verified studio admins."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscription emails writable by visitors and readable only by verified studio admins."
+    },
+    "/users/{userId}/private/wardrobe": {
+      "schema": { "$ref": "#/entities/UserWardrobe" },
+      "description": "Per-user private wishlist and style shortlist sync document."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Admin role membership lookup collection."
+    }
+  }
+}

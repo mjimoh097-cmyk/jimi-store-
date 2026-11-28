@@ -1,0 +1,304 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'jimohm028@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isVerifiedOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id',
+          'name',
+          'category',
+          'collection',
+          'description',
+          'material',
+          'fitNotes',
+          'careInstructions',
+          'colors',
+          'defaultColorKey',
+          'sizes',
+          'featured',
+          'newArrival',
+          'popularStyle',
+          'mediaMode',
+          'frontImage',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id',
+          'name',
+          'category',
+          'collection',
+          'description',
+          'material',
+          'fitNotes',
+          'careInstructions',
+          'colors',
+          'defaultColorKey',
+          'sizes',
+          'featured',
+          'newArrival',
+          'popularStyle',
+          'mediaMode',
+          'frontImage',
+          'backImage',
+          'turnVideoUrl',
+          'keepOriginalColor',
+          'plainCol',
+          'plainRow',
+          'plainHighResSrc',
+          'plainDyeHex',
+          'fabricHex',
+          'createdAt',
+          'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 160
+        && data.category in [
+          'T-Shirts & Oversized Shirts',
+          'Hoodies & Sweatshirts',
+          'Trousers & Jeans',
+          'Shorts',
+          'Jackets & Outerwear',
+          'Matching Outfits & Sets'
+        ]
+        && data.collection in [
+          'Streetwear',
+          'Casual Wear',
+          'Smart Casual',
+          'Monochrome Essentials',
+          'Signature Logo Line'
+        ]
+        && data.description is string && data.description.size() <= 2000
+        && data.material is string && data.material.size() <= 400
+        && data.fitNotes is string && data.fitNotes.size() <= 400
+        && data.careInstructions is string && data.careInstructions.size() <= 400
+        && data.colors is list && data.colors.size() >= 1 && data.colors.size() <= 15
+        && data.colors[0] is map
+        && data.defaultColorKey is string && data.defaultColorKey.size() >= 1 && data.defaultColorKey.size() <= 64
+        && data.sizes is list && data.sizes.size() >= 1 && data.sizes.size() <= 6
+        && data.sizes[0] is string
+        && data.sizes.hasOnly(['XS', 'S', 'M', 'L', 'XL', 'XXL'])
+        && data.featured is bool
+        && data.newArrival is bool
+        && data.popularStyle is bool
+        && data.mediaMode in ['branded-tee', 'plain-tee', 'studio-pair', 'standard']
+        && data.frontImage is string && data.frontImage.size() <= 600000
+        && (!('backImage' in data) || (data.backImage is string && data.backImage.size() <= 600000))
+        && (!('turnVideoUrl' in data) || (data.turnVideoUrl is string && data.turnVideoUrl.size() <= 500))
+        && (!('keepOriginalColor' in data) || data.keepOriginalColor is bool)
+        && (!('plainCol' in data) || (data.plainCol is number && data.plainCol >= 0 && data.plainCol <= 10))
+        && (!('plainRow' in data) || (data.plainRow is number && data.plainRow >= 0 && data.plainRow <= 10))
+        && (!('plainHighResSrc' in data) || (data.plainHighResSrc is string && data.plainHighResSrc.size() <= 500))
+        && (!('plainDyeHex' in data) || (data.plainDyeHex is string && data.plainDyeHex.size() <= 16))
+        && (!('fabricHex' in data) || (data.fabricHex is string && data.fabricHex.size() <= 16))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'customerName',
+          'customerEmail',
+          'message',
+          'itemsSummary',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'customerName',
+          'customerEmail',
+          'customerPhone',
+          'message',
+          'itemsSummary',
+          'createdAt'
+        ])
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerEmail is string && data.customerEmail.size() >= 3 && data.customerEmail.size() <= 160
+        && (!('customerPhone' in data) || (data.customerPhone is string && data.customerPhone.size() <= 40))
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1500
+        && data.itemsSummary is string && data.itemsSummary.size() >= 1 && data.itemsSummary.size() <= 2000
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNewsletter(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    function isValidWardrobe(data) {
+      return data.keys().hasAll(['wishlistIds', 'shortlist', 'updatedAt'])
+        && data.keys().hasOnly(['wishlistIds', 'shortlist', 'updatedAt'])
+        && data.wishlistIds is list && data.wishlistIds.size() <= 50
+        && (data.wishlistIds.size() == 0 || data.wishlistIds[0] is string)
+        && data.shortlist is list && data.shortlist.size() <= 50
+        && (data.shortlist.size() == 0 || data.shortlist[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminMember(data) {
+      return data.keys().hasAll(['email', 'addedAt'])
+        && data.keys().hasOnly(['email', 'addedAt'])
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.addedAt is timestamp;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll([
+          'productId',
+          'customerName',
+          'rating',
+          'title',
+          'comment',
+          'fitFeedback',
+          'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'productId',
+          'customerName',
+          'rating',
+          'title',
+          'comment',
+          'fitFeedback',
+          'createdAt'
+        ])
+        && isValidId(data.productId)
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 1500
+        && data.fitFeedback in ['True to Size', 'Oversized Drape', 'Slightly Generous']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidRestock(data) {
+      return data.keys().hasAll(['productId', 'email', 'createdAt'])
+        && data.keys().hasOnly(['productId', 'email', 'createdAt'])
+        && isValidId(data.productId)
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp;
+    }
+
+    // 4. Collection Rules
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == productId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(productId);
+    }
+
+    match /productReviews/{reviewId} {
+      allow get, list: if true;
+      allow create: if isValidId(reviewId)
+        && isValidReview(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    match /restockWaitlist/{waitlistId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(waitlistId)
+        && isValidRestock(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if isAdmin();
+    }
+
+    match /enquiries/{enquiryId} {
+      allow get: if isAdmin() && isValidId(enquiryId);
+      allow list: if isAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(enquiryId);
+    }
+
+    match /newsletter/{subscriberId} {
+      allow get: if isAdmin() && isValidId(subscriberId);
+      allow list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && isValidNewsletter(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    match /users/{userId}/private/wardrobe {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidWardrobe(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidWardrobe(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['wishlistIds', 'shortlist', 'updatedAt']);
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isAdmin() && isValidId(adminId);
+      allow list: if isAdmin();
+      allow create: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminMember(incoming())
+        && incoming().addedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(adminId)
+        && isValidAdminMember(incoming())
+        && incoming().addedAt == existing().addedAt;
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}
